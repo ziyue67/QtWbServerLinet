@@ -92,7 +92,7 @@ private:
     // 中止并释放当前在途请求（断开信号防回调重入）
     void abortReply();
     // 停止定时器/中止请求/关文件/清运行缓存并回 Idle（取消/失败共用）
-    void clearRunStatus();
+    void clearRunState();
     // 跳过已覆盖缺口并把 m_pos 对齐到下一缺口起点，返回是否仍有缺口
     bool advanceGap();
     // 清空一次任务的所有临时状态（请求、文件、区间队列、缓存）

@@ -1,0 +1,241 @@
+* {
+    font-family: "Microsoft YaHei UI", "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    color: #1f2937;
+}
+
+#rootWidget {
+    background: #f4f6fb;
+}
+
+#titleLabel {
+    font-size: 21px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+#subLabel {
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* ---------------- 选项卡 ---------------- */
+QTabWidget#mainTab::pane {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    top: -1px;
+}
+
+QTabBar::tab {
+    background: #e8edf5;
+    color: #475569;
+    padding: 8px 22px;
+    margin-right: 4px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    font-weight: 500;
+}
+
+QTabBar::tab:selected {
+    background: #ffffff;
+    color: #1d4ed8;
+    font-weight: 600;
+    border: 1px solid #e2e8f0;
+    border-bottom-color: #ffffff;
+}
+
+QTabBar::tab:hover: !selected {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+#downloadTab,
+#uploadTab {
+    background: #ffffff;
+}
+
+/* ---------------- 设置分组 ---------------- */
+QGroupBox#settingsBox,
+QGroupBox#uploadSettingsBox {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-top: 12px;
+    padding: 18px 14px 14px 14px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+QGroupBox#settingsBox::title,
+QGroupBox#uploadSettingsBox::title {
+    subcontrol-origin: margin;
+    left: 14px;
+    top: 2px;
+    padding: 0 6px;
+    color: #334155;
+}
+
+QGroupBox#settingsBox QLabel,
+QGroupBox#uploadSettingsBox QLabel {
+    color: #334155;
+    font-weight: 400;
+}
+
+#hintLabel {
+    color: #64748b;
+    font-size: 12px;
+}
+
+QLineEdit,
+QSpinBox {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 7px 10px;
+    selection-background-color: #2563eb;
+    selection-color: #ffffff;
+}
+
+QLineEdit:hover,
+QSpinBox:hover {
+    border-color: #94a3b8;
+}
+
+QLineEdit:focus,
+QSpinBox:focus {
+    border: 1px solid #2563eb;
+    background: #ffffff;
+}
+
+QLineEdit:disabled,
+QSpinBox:disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+    border-color: #e2e8f0;
+}
+
+QSpinBox::up-button,
+QSpinBox::down-button {
+    width: 18px;
+    border: none;
+    background: transparent;
+}
+
+/* ---------------- 按钮 ---------------- */
+QPushButton {
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-weight: 500;
+}
+
+QPushButton:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+QPushButton:pressed {
+    background: #e2e8f0;
+}
+
+QPushButton:disabled {
+    color: #94a3b8;
+    background: #f8fafc;
+    border-color: #e2e8f0;
+}
+
+QPushButton#startBtn,
+QPushButton#uploadStartBtn {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #3b82f6, stop:1 #2563eb);
+    color: #ffffff;
+    border: none;
+    font-weight: 600;
+    padding: 9px 26px;
+}
+
+QPushButton#startBtn:hover,
+QPushButton#uploadStartBtn:hover {
+    background: #1d4ed8;
+}
+
+QPushButton#startBtn:pressed,
+QPushButton#uploadStartBtn:pressed {
+    background: #1e40af;
+}
+
+QPushButton#startBtn:disabled,
+QPushButton#uploadStartBtn:disabled {
+    background: #93c5fd;
+    color: #eff6ff;
+}
+
+QPushButton#pauseBtn,
+QPushButton#resumeBtn,
+QPushButton#cancelBtn,
+QPushButton#uploadPauseBtn,
+QPushButton#uploadResumeBtn,
+QPushButton#uploadCancelBtn {
+    min-width: 62px;
+}
+
+QPushButton#resumeBtn:hover,
+QPushButton#uploadResumeBtn:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+}
+
+QPushButton#cancelBtn:hover,
+QPushButton#uploadCancelBtn:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+}
+
+/* ---------------- 进度/信息/日志 ---------------- */
+QProgressBar {
+    background: #e2e8f0;
+    border: none;
+    border-radius: 9px;
+    text-align: center;
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 600;
+    height: 18px;
+}
+
+QProgressBar::chunk {
+    border-radius: 9px;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #60a5fa, stop:1 #2563eb);
+}
+
+#statusLabel,
+#uploadStatusLabel {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+#sizeLabel,
+#speedLabel,
+#uploadSizeLabel,
+#uploadSpeedLabel {
+    font-size: 13px;
+    color: #334155;
+}
+
+QPlainTextEdit#logView,
+QPlainTextEdit#uploadLogView {
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 8px;
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 12px;
+    selection-background-color: #334155;
+    selection-color: #ffffff;
+}
