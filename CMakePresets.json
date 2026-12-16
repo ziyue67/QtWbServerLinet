@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "qt6.5.3-mingw-release",
+      "displayName": "Qt 6.5.3 MinGW 64-bit Release",
+      "generator": "MinGW Makefiles",
+      "binaryDir": "${sourceDir}/build/Desktop_Qt_6_5_3_MinGW_64_bit_Release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_PREFIX_PATH": "D:/Qt/6.5.3/mingw_64",
+        "CMAKE_CXX_COMPILER": "D:/Qt/Tools/mingw1120_64/bin/g++.exe",
+        "CMAKE_MAKE_PROGRAM": "D:/Qt/Tools/mingw1120_64/bin/mingw32-make.exe"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "qt6.5.3-mingw-release",
+      "configurePreset": "qt6.5.3-mingw-release"
+    }
+  ]
+}
