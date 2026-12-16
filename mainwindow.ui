@@ -6,41 +6,41 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>820</width>
-    <height>560</height>
+    <width>860</width>
+    <height>690</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>HTTP 下载测试器 — WebFileServer Qt 客户端</string>
+   <string>HTTP 上传/下载测试器 — WebFileServer Qt 客户端</string>
   </property>
   <widget class="QWidget" name="rootWidget">
    <layout class="QVBoxLayout" name="rootLayout">
     <property name="spacing">
-     <number>12</number>
+     <number>10</number>
     </property>
     <property name="leftMargin">
      <number>18</number>
     </property>
     <property name="topMargin">
-     <number>16</number>
+     <number>14</number>
     </property>
     <property name="rightMargin">
      <number>18</number>
     </property>
     <property name="bottomMargin">
-     <number>16</number>
+     <number>14</number>
     </property>
     <item>
      <widget class="QLabel" name="titleLabel">
       <property name="text">
-       <string>HTTP / WebFileServer 下载测试器</string>
+       <string>HTTP / WebFileServer 上传·下载测试器</string>
       </property>
      </widget>
     </item>
     <item>
      <widget class="QLabel" name="subLabel">
       <property name="text">
-       <string>可测试本机 WebFileServer 的下载链接，也可填任意公网 http/https 下载链接；支持多连接分段、暂停 / 继续、实时速度。</string>
+       <string>下载：测试本机 WebFileServer 或任意公网 http/https 链接，多连接分段、暂停/继续。上传：对齐服务端断点续传接口（/upload/status 与分片 POST /upload），中途停止后重选同一文件可续传。</string>
       </property>
       <property name="wordWrap">
        <bool>true</bool>
@@ -48,216 +48,437 @@
      </widget>
     </item>
     <item>
-     <widget class="QGroupBox" name="settingsBox">
-      <property name="title">
-       <string>下载设置</string>
-      </property>
-      <layout class="QGridLayout" name="settingsLayout">
-       <property name="horizontalSpacing">
-        <number>10</number>
-       </property>
-       <property name="verticalSpacing">
-        <number>10</number>
-       </property>
-       <item row="0" column="0">
-        <widget class="QLabel" name="urlLabel">
-         <property name="text">
-          <string>下载链接：</string>
-         </property>
-        </widget>
-       </item>
-       <item row="0" column="1" colspan="3">
-        <widget class="QLineEdit" name="urlEdit">
-         <property name="text">
-          <string>http://192.168.137.227:10086/download/big.bin</string>
-         </property>
-         <property name="placeholderText">
-          <string>例如 http://192.168.137.227:10086/download/big.bin 或 https://example.com/file.zip</string>
-         </property>
-        </widget>
-       </item>
-       <item row="1" column="0">
-        <widget class="QLabel" name="saveLabel">
-         <property name="text">
-          <string>保存到：</string>
-         </property>
-        </widget>
-       </item>
-       <item row="1" column="1" colspan="2">
-        <widget class="QLineEdit" name="saveEdit"/>
-       </item>
-       <item row="1" column="3">
-        <widget class="QPushButton" name="browseBtn">
-         <property name="text">
-          <string>浏览…</string>
-         </property>
-        </widget>
-       </item>
-       <item row="2" column="0">
-        <widget class="QLabel" name="threadLabel">
-         <property name="text">
-          <string>下载线程数：</string>
-         </property>
-        </widget>
-       </item>
-       <item row="2" column="1" colspan="3">
-        <layout class="QHBoxLayout" name="threadRow">
-         <property name="spacing">
-          <number>8</number>
-         </property>
-         <item>
-          <widget class="QSpinBox" name="threadSpin">
-           <property name="minimum">
-            <number>1</number>
-           </property>
-           <property name="maximum">
-            <number>16</number>
-           </property>
-           <property name="value">
-            <number>4</number>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QLabel" name="hintLabel">
-           <property name="text">
-            <string>（服务器支持 Range 时生效，1~16，默认 4）</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <spacer name="threadSpacer">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-        </layout>
-       </item>
-      </layout>
-     </widget>
-    </item>
-    <item>
-     <layout class="QHBoxLayout" name="btnRow">
-      <property name="spacing">
-       <number>10</number>
-      </property>
-      <item>
-       <widget class="QPushButton" name="startBtn">
-        <property name="text">
-         <string>开始下载</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="pauseBtn">
-        <property name="enabled">
-         <bool>false</bool>
-        </property>
-        <property name="text">
-         <string>暂停</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="resumeBtn">
-        <property name="enabled">
-         <bool>false</bool>
-        </property>
-        <property name="text">
-         <string>继续</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="cancelBtn">
-        <property name="enabled">
-         <bool>false</bool>
-        </property>
-        <property name="text">
-         <string>取消</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <spacer name="btnSpacer">
-        <property name="orientation">
-         <enum>Qt::Horizontal</enum>
-        </property>
-        <property name="sizeHint" stdset="0">
-         <size>
-          <width>40</width>
-          <height>20</height>
-         </size>
-        </property>
-       </spacer>
-      </item>
-     </layout>
-    </item>
-    <item>
-     <widget class="QProgressBar" name="progressBar">
-      <property name="value">
+     <widget class="QTabWidget" name="mainTab">
+      <property name="currentIndex">
        <number>0</number>
       </property>
-     </widget>
-    </item>
-    <item>
-     <layout class="QHBoxLayout" name="infoRow">
-      <property name="spacing">
-       <number>12</number>
-      </property>
-      <item>
-       <widget class="QLabel" name="statusLabel">
-        <property name="text">
-         <string>状态：就绪</string>
+      <widget class="QWidget" name="downloadTab">
+       <attribute name="title">
+        <string>下载</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="downloadLayout">
+        <property name="spacing">
+         <number>10</number>
         </property>
-        <property name="sizePolicy">
-         <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-          <horstretch>0</horstretch>
-          <verstretch>0</verstretch>
-         </sizepolicy>
+        <property name="leftMargin">
+         <number>12</number>
         </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QLabel" name="sizeLabel">
-        <property name="text">
-         <string>大小：—</string>
+        <property name="topMargin">
+         <number>12</number>
         </property>
-        <property name="sizePolicy">
-         <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-          <horstretch>0</horstretch>
-          <verstretch>0</verstretch>
-         </sizepolicy>
+        <property name="rightMargin">
+         <number>12</number>
         </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QLabel" name="speedLabel">
-        <property name="text">
-         <string>速度：—</string>
+        <property name="bottomMargin">
+         <number>12</number>
         </property>
-        <property name="sizePolicy">
-         <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-          <horstretch>0</horstretch>
-          <verstretch>0</verstretch>
-         </sizepolicy>
+        <item>
+         <widget class="QGroupBox" name="settingsBox">
+          <property name="title">
+           <string>下载设置</string>
+          </property>
+          <layout class="QGridLayout" name="settingsLayout">
+           <property name="horizontalSpacing">
+            <number>10</number>
+           </property>
+           <property name="verticalSpacing">
+            <number>10</number>
+           </property>
+           <item row="0" column="0">
+            <widget class="QLabel" name="urlLabel">
+             <property name="text">
+              <string>下载链接：</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1" colspan="3">
+            <widget class="QLineEdit" name="urlEdit">
+             <property name="text">
+              <string>http://192.168.137.227:10086/download/big.bin</string>
+             </property>
+             <property name="placeholderText">
+              <string>例如 http://192.168.137.227:10086/download/big.bin 或 https://example.com/file.zip</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="saveLabel">
+             <property name="text">
+              <string>保存到：</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1" colspan="2">
+            <widget class="QLineEdit" name="saveEdit"/>
+           </item>
+           <item row="1" column="3">
+            <widget class="QPushButton" name="browseBtn">
+             <property name="text">
+              <string>浏览…</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="0">
+            <widget class="QLabel" name="threadLabel">
+             <property name="text">
+              <string>下载线程数：</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1" colspan="3">
+            <layout class="QHBoxLayout" name="threadRow">
+             <property name="spacing">
+              <number>8</number>
+             </property>
+             <item>
+              <widget class="QSpinBox" name="threadSpin">
+               <property name="minimum">
+                <number>1</number>
+               </property>
+               <property name="maximum">
+                <number>16</number>
+               </property>
+               <property name="value">
+                <number>4</number>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="hintLabel">
+               <property name="text">
+                <string>（服务器支持 Range 时生效，1~16，默认 4）</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="threadSpacer">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="btnRow">
+          <property name="spacing">
+           <number>10</number>
+          </property>
+          <item>
+           <widget class="QPushButton" name="startBtn">
+            <property name="text">
+             <string>开始下载</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pauseBtn">
+            <property name="enabled">
+             <bool>false</bool>
+            </property>
+            <property name="text">
+             <string>暂停</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="resumeBtn">
+            <property name="enabled">
+             <bool>false</bool>
+            </property>
+            <property name="text">
+             <string>继续</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="cancelBtn">
+            <property name="enabled">
+             <bool>false</bool>
+            </property>
+            <property name="text">
+             <string>取消</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="btnSpacer">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QProgressBar" name="progressBar">
+          <property name="value">
+           <number>0</number>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="infoRow">
+          <property name="spacing">
+           <number>12</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="statusLabel">
+            <property name="text">
+             <string>状态：就绪</string>
+            </property>
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="sizeLabel">
+            <property name="text">
+             <string>已下载：—</string>
+            </property>
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="speedLabel">
+            <property name="text">
+             <string>速度：—</string>
+            </property>
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QPlainTextEdit" name="logView">
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="uploadTab">
+       <attribute name="title">
+        <string>上传（断点续传）</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="uploadLayout">
+        <property name="spacing">
+         <number>10</number>
         </property>
-       </widget>
-      </item>
-     </layout>
-    </item>
-    <item>
-     <widget class="QPlainTextEdit" name="logView">
-      <property name="readOnly">
-       <bool>true</bool>
-      </property>
+        <property name="leftMargin">
+         <number>12</number>
+        </property>
+        <property name="topMargin">
+         <number>12</number>
+        </property>
+        <property name="rightMargin">
+         <number>12</number>
+        </property>
+        <property name="bottomMargin">
+         <number>12</number>
+        </property>
+        <item>
+         <widget class="QGroupBox" name="uploadSettingsBox">
+          <property name="title">
+           <string>上传设置（服务端 filedir/.upload 分片断点续传）</string>
+          </property>
+          <layout class="QGridLayout" name="uploadSettingsLayout">
+           <property name="horizontalSpacing">
+            <number>10</number>
+           </property>
+           <property name="verticalSpacing">
+            <number>10</number>
+           </property>
+           <item row="0" column="0">
+            <widget class="QLabel" name="uploadServerLabel">
+             <property name="text">
+              <string>服务器地址：</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1" colspan="3">
+            <widget class="QLineEdit" name="uploadServerEdit">
+             <property name="text">
+              <string>http://192.168.137.227:10086</string>
+             </property>
+             <property name="placeholderText">
+              <string>例如 http://192.168.137.227:10086（只填协议+IP+端口，不要带 /download）</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="uploadFileLabel">
+             <property name="text">
+              <string>本地文件：</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1" colspan="2">
+            <widget class="QLineEdit" name="uploadFileEdit">
+             <property name="placeholderText">
+              <string>选择要上传到服务端 filedir 的本地文件</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="3">
+            <widget class="QPushButton" name="uploadBrowseBtn">
+             <property name="text">
+              <string>浏览…</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="uploadBtnRow">
+          <property name="spacing">
+           <number>10</number>
+          </property>
+          <item>
+           <widget class="QPushButton" name="uploadStartBtn">
+            <property name="text">
+             <string>开始上传</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="uploadPauseBtn">
+            <property name="enabled">
+             <bool>false</bool>
+            </property>
+            <property name="text">
+             <string>暂停</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="uploadResumeBtn">
+            <property name="enabled">
+             <bool>false</bool>
+            </property>
+            <property name="text">
+             <string>继续</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="uploadCancelBtn">
+            <property name="enabled">
+             <bool>false</bool>
+            </property>
+            <property name="text">
+             <string>取消上传</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="uploadBtnSpacer">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QProgressBar" name="uploadProgressBar">
+          <property name="value">
+           <number>0</number>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="uploadInfoRow">
+          <property name="spacing">
+           <number>12</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="uploadStatusLabel">
+            <property name="text">
+             <string>状态：就绪</string>
+            </property>
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="uploadSizeLabel">
+            <property name="text">
+             <string>进度：—</string>
+            </property>
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="uploadSpeedLabel">
+            <property name="text">
+             <string>速度：—</string>
+            </property>
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QPlainTextEdit" name="uploadLogView">
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
      </widget>
     </item>
    </layout>

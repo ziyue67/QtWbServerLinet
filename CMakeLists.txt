@@ -10,16 +10,25 @@ set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
 # Qt 6.5.3（MinGW 64-bit）
-find_package(Qt6 6.5.3 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 6.5.3 REQUIRED COMPONENTS Widgets Network)
 
 add_executable(QtWbServerLinet WIN32
     main.cpp
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
+    httputil.h
 )
 
-target_link_libraries(QtWbServerLinet PRIVATE Qt6::Widgets)
+target_link_libraries(QtWbServerLinet PRIVATE Qt6::Widgets Qt6::Network)
+
+# Visual Studio 2026（MSVC）预设：让 F5 调试时也能找到 Qt 6.5.3 MSVC 运行库 DLL
+if(MSVC)
+    set_target_properties(QtWbServerLinet PROPERTIES
+        VS_DEBUGGER_ENVIRONMENT "PATH=D:/Qt/6.5.3/msvc2019_64/bin;%PATH%"
+        VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    )
+endif()
 
 # 默认只在 Release 下关闭控制台（WIN32 已处理），Debug/Release 均可直接构建
 install(TARGETS QtWbServerLinet

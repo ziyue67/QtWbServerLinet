@@ -59,3 +59,23 @@ windeployqt release\QtWbServerLinet.exe
 
 - `mainwindow.ui` 是 HTTP 下载测试器的界面（从 qt-client 拷来），`mainwindow.cpp` 目前只实现了 `on_browseBtn_clicked()` 空槽与 `setupUi`，业务逻辑待补。
 - 已修复 `mainwindow.h` 缺少 `on_browseBtn_clicked()` 声明导致编译失败的问题。
+
+## Visual Studio 2026（Open Folder + CMake）
+
+工程在 VS 2026 里用 **CMake 预设 `vs2026-qt6.5.3-msvc-release`**（MSVC 19.52 + Qt 6.5.3 msvc2019_64 + 生成器 `Visual Studio 18 2026`）：
+
+1. VS 2026 打开文件夹 `D:\C++VS pro\QtWbServerLinet`（Open Folder，不是 `.sln`）；
+2. 顶部 CMake 配置下拉选择 **`Visual Studio 2026 + Qt 6.5.3 MSVC 64-bit Release (VS 选用)`**；
+3. 菜单 CMake → 配置 / 全部重新配置；IntelliSense 会读取 CMake 生成的 Qt 6.5.3 MSVC 头文件路径，Qt 语法报错消失。
+
+### 为什么 Qt 6.5.3 MSVC 默认不支持 VS 2026
+Qt 6.5.3 的 MSVC 头文件使用了 VS 2026 STL 已移除的 `stdext::make_checked_array_iterator` / `make_unchecked_array_iterator`（STL4043），
+会报 `error C3861: “stdext”: 找不到标识符`。已对头文件做兼容补丁（仅 `_MSC_VER >= 1950` 生效，旧 VS 不受影响）：
+
+- 文件：`D:\Qt\6.5.3\msvc2019_64\include\QtCore\qcompilerdetection.h`
+- 备份：`qcompilerdetection.h.bak_vs2026`
+- 内容：`_MSC_VER >= 1950` 时把 `QT_MAKE_UNCHECKED_ARRAY_ITERATOR(x)` / `QT_MAKE_CHECKED_ARRAY_ITERATOR(x,N)` 退化为 `(x)`
+- 重装 Qt 6.5.3 会覆盖此补丁；若换用 Qt 6.8+/6.10+ 原生支持 VS 2026 则不需要该补丁。
+
+已验证：`vs2026-qt6.5.3-msvc-release` 预设配置 + Release 编译成功，`out\build\vs2026-qt6.5.3-msvc-release\Release\QtWbServerLinet.exe` 可启动。
+（CMakeLists 里 `MSVC` 分支已设置 `VS_DEBUGGER_ENVIRONMENT`，F5 调试自动带 `D:/Qt/6.5.3/msvc2019_64/bin`。）
