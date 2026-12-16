@@ -70,24 +70,24 @@ private:
     // 已收到/缺失的闭区间 [start, end]
     struct Range
     {
-        qint64 start = 0;
-        qint64 end = 0;
+        qint64 start = 0; // 区间起始
+        qint64 end = 0;   // 区间结束
     };
     // 状态机：空闲 / 查询进度中 / 上传中 / 已暂停 / 正在取消
     enum State
     {
-        Idle,
-        Probing,
-        Uploading,
-        Paused,
-        Canceling
+        Idle, // 空闲
+        Probing, // 查询进度中
+         Uploading, //上传中
+        Paused, // 已暂停
+        Canceling // 正在取消
     };
     // 在途请求类型：无 / 查进度(GET) / 发分片(POST)
     enum RequestKind
     {
-        NoRequest,
-        StatusRequest,
-        ChunkRequest
+        NoRequest, // 无
+        StatusRequest, //查进度(GET)
+        ChunkRequest   // 发分片(POST)
     };
     // 中止并释放当前在途请求（断开信号防回调重入）
     void abortReply();

@@ -85,12 +85,12 @@ private:
     // 状态机：空闲 / 探测中 / 下载中 / 已暂停 / 正在取消 / 收尾合并
     enum State
     {
-        Idle,
-        Probing,
-        Downloading,
-        Paused,
-        Canceling,
-        Finishing
+        Idle, // 空闲
+        Probing, //探测中 
+        Downloading, // 下载中
+        Paused, // 已暂停
+        Canceling, // 正在取消
+        Finishing // 收尾合并
     };
     // 发探测请求（Range: bytes=0-0），拿响应头
     void startProbe();
@@ -101,8 +101,6 @@ private:
     // 给第 index 个 worker 发起带 Range 的 GET
     void startWorker(int index);
     // 某连接有数据可读：写入对应偏移
-    void onWorkerReadyRead(int index);
-    // 某连接结束：校验是否收满本段
     void onWorkerReadyRead(int index);
     // 某连接结束：校验是否收满本段
     void onWorkerFinished(int index);
