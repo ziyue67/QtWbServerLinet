@@ -51,7 +51,7 @@ UploadTask::~UploadTask()
 QString UploadTask::friendlyError(int status, QNetworkReply::NetworkError err,
                                   const QString &errStr, const QString &body)
 {
-    if (err == QNetworkReply::ConnectionRefusedError)
+    if (err != QNetworkReply::NoError)
     {
         if (err == QNetworkReply::ConnectionRefusedError)
             return "无法连接服务器（Connection refused）：请确认服务端已启动，且地址与端口填写正确";
@@ -150,7 +150,7 @@ void UploadTask::resetTransient()
 QString UploadTask::computeHash(QFile &file, const QString &name, qint64 size, bool &ok) const
 {
     ok = false;
-    qint64 h = kFnvOffset; // FNV-1a 64 初始值
+    quint64 h = kFnvOffset; // FNV-1a 64 初始值（必须用无符号 64 位，避免溢出为负数）
     // 先混入文件名 UTF-8 字节
     auto mix = [&h](const char *p, qint64 n) { // lambda 捕获 h 引用，混入 n 个字节
         for (qint64 i = 0; i < n; ++i)         // 遍历字节
@@ -166,6 +166,7 @@ QString UploadTask::computeHash(QFile &file, const QString &name, qint64 size, b
 
     const qint64 K = 1024 * 1024;                     // 1MB 抽样点大小
     qint64 offsets[3];                                // 三个抽样点偏移
+    offsets[0] = 0;                                   // 第一个抽样点（文件头）
     offsets[1] = (size > K) ? (size / 2 - K / 2) : 0; // 第二个抽样点
     offsets[2] = (size > K) ? (size - K) : 0;         // 第三个抽样点
     for (int i = 0; i < 3; ++i)
@@ -341,6 +342,7 @@ void UploadTask::start(const QUrl &serverAddress, const QString &localFile, qint
         return;
     }
     m_localPath = fi.absoluteFilePath();                                                  // 设置本地文件的绝对路径
+    m_fileName = fi.fileName();                                                           // 记录文件名（参与标识计算，也是服务端保存名）
     m_file.setFileName(m_localPath);                                                      // 设置 QFile 对象的文件名
     m_total = sz;                                                                         // 设置总文件大小
     m_chunkSize = qBound<qint64>(qint64(64 * 1024), chunkSize, qint64(16 * 1024 * 1024)); // 分片限制 64KB~16MB（与参考上限一致）
@@ -405,6 +407,13 @@ void UploadTask::onReplyFinished(QNetworkReply *reply)
     QNetworkReply::NetworkError err = reply->error();                                // 获取 Qt 网络错误
     QString errStr = reply->errorString();                                           // 获取错误字符串
     QString text = QString::fromUtf8(reply->readAll()).trimmed();                    // 读取响应正文
+    reply->deleteLater();                                                            // 释放本次请求
+    if (m_state == Paused || m_state == Canceling || m_state == Idle)                // 暂停/取消/空闲状态忽略迟到回调
+        return;
+    if (kind == StatusRequest)                                                       // 查询服务端进度结果
+        handleStatus(status, err, errStr, text);
+    else if (kind == ChunkRequest)                                                   // 分片上传结果
+        handleChunk(status, err, errStr, text);
 }
 // 处理进度查询结果：
 //   1) 网络错误或非 200 → fail（带 friendlyError 中文提示）；
@@ -471,7 +480,7 @@ void UploadTask::handleStatus(int status, QNetworkReply::NetworkError err, const
     m_inflightSent = 0;         // 清零当前在途分片已发字节数
     m_state = Uploading;        // 状态置上传中
     m_speed.reset(existing);    // 速度计重置，已确认字节数作为初始值
-    m_tick.start(0);            // 启动 200ms 定时器，定时触发上传下一片
+    m_tick.start();             // 启动 200ms 定时器（保持构造函数设置的 200ms 间隔）
     // 发出状态改变信号，通知界面显示上传中状态
     emit statusChanged(QString("上传中（%1 KB/片，%2）...")
                            .arg(m_chunkSize / 1024)
@@ -576,6 +585,7 @@ void UploadTask::handleChunk(int status, QNetworkReply::NetworkError err, const 
     }
     m_attempt = 0;                                      // 清零当前分片失败重试次数
     m_inflightSent = 0;                                 // 清零当前在途分片已发字节数
+    m_chunkData.clear();                                // 释放已成功上传的分片缓存
     m_lastResponse = text;                              // 记录最近一次分片响应文本
     m_done += m_chunkLen;                               // 更新已确认字节数
     m_pos += m_chunkLen;                                // 前移当前缺口区间起点

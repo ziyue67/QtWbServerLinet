@@ -105,6 +105,10 @@ void DownloadTask::start(const QUrl &url, const QString &savePath, int threads)
     m_savePath = fi.absoluteFilePath(); // 记录绝对保存路径
     m_threads = qBound(1, threads, 16); // 限制线程数在 1~16
     m_state = Probing;                  // 进入探测状态
+
+    emit logMessage(QString("开始探测：%1").arg(m_url.toString())); // 记录开始探测日志
+    emit statusChanged("正在探测链接（是否支持分段 / 文件大小）..."); // 更新探测状态文字
+    startProbe();                                                    // 发起 Range 探测请求
 }
 
 // 探测请求：GET 带 Range: bytes=0-0。
@@ -291,7 +295,7 @@ void DownloadTask::beginDownload()
     m_workers.clear();     // 清空分段信息
     if (m_rangeSupported && m_total > 0)
     { // 支持 Range 且有总大小
-        // TODO: 分段下载逻辑
+        // 按线程数把 [0, total-1] 均分为多个闭区间，每段一个 Worker
         int n = qMin(m_threads, int(qMin<qint64>(m_total, 64))); // 限制线程数在 1~16，且不超过总大小的 64 段
         if (n < 1)
             n = 1;                 // 至少 1 段
