@@ -36,6 +36,7 @@ public:
     explicit UploadTask(QObject *parent = nullptr);
     // 析构：停定时器、中止在途请求、关闭本地文件（不清理服务端断点）
     ~UploadTask() override;
+
     // 开始上传：serverAddress 形如 http://ip:port（只用 scheme/host/port）；
     // localFile 本地文件路径；chunkSize 分片字节（64KB~16MB，界面固定 1MB）；retries 失败重试次数(0~10，界面固定 3)
     void start(const QUrl &serverAddress, const QString &localFile, qint64 chunkSize, int retries);
@@ -45,6 +46,16 @@ public:
     void resume();
     // 取消：停任务并调用 /upload/abort 清掉服务端该 hash 的断点三件套
     void cancel();
+    // 是否在探测（查进度/hash）或上传中
+    bool isBusy() const { return m_state == Probing || m_state == Uploading; }
+    // 是否已暂停（可调用 resume）
+    bool isPaused() const { return m_state == Paused; }
+    // 当前本地文件算出的 16 位十六进制标识
+    QString hash() const { return m_hash; }
+    // 本地文件名（服务端最终文件名）
+    QString fileName() const { return m_fileName; }
+    // 本地文件字节数
+    qint64 fileSize() const { return m_total; }
 signals:
     // 拿到服务端进度后发出：hash、文件名、总大小、服务端已收字节数
     void metaReady(const QString &hash, const QString &fileName, qint64 total, qint64 existingBytes);

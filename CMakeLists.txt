@@ -17,7 +17,12 @@ add_executable(QtWbServerLinet WIN32
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
+    downloadtask.cpp
+    downloadtask.h
+    uploadtask.cpp
+    uploadtask.h
     httputil.h
+    resources.qrc
 )
 
 target_link_libraries(QtWbServerLinet PRIVATE Qt6::Widgets Qt6::Network)

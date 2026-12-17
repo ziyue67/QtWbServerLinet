@@ -12,8 +12,6 @@
 #include <QPixmap>
 #include <QTabWidget>
 
-#include <QApplication>
-
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
@@ -29,6 +27,8 @@ int main(int argc, char *argv[])
         if (qss.open(QIODevice::ReadOnly))
             app.setStyleSheet(QString::fromUtf8(qss.readAll()));
     }
+
+    MainWindow w; // 主窗口：构造函数里完成所有信号槽连接与初始状态
     w.show();
     return app.exec();
 }
