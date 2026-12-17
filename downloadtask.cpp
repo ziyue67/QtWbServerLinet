@@ -118,30 +118,26 @@ void DownloadTask::startProbe()
     req.setRawHeader("Range", "bytes=0-0");                                 // 探测请求
     m_probeReply = m_manager.get(req);                                      // 发请求
     connect(m_probeReply, &QNetworkReply::metaDataChanged, this, [this]() { // 收到响应头
-        if (m_state != Probing || m_probeCaptured || !m_probeStatus)
-        {           // 已经探测完成或状态码未捕获，直接返回
-            return; // 直接返回
-            int st = m_probeReply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-            if (st <= 0)
-            {
-                return;
-            }
-            m_probeStatus = st; // 捕获状态码
-            m_probeContentRange = QString::fromLatin1(m_probeReply->rawHeader("Content-Range"));
-            // 捕获 Content-Range
-            m_probeContentLength = QString::fromLatin1(m_probeReply->rawHeader("Content-Length"));
-            // 捕获 Content-Length
-            m_probeAcceptRanges = QString::fromLatin1(m_probeReply->rawHeader("Accept-Ranges"));
-            // 捕获 Accept-Ranges
-            m_probeContentDisp = QString::fromLatin1(m_probeReply->rawHeader("Content-Disposition"));
-            // 捕获 Content-Disposition
-            m_probeFinalUrl = m_probeReply->url(); // 捕获最终 URL（可能被重定向）
-            if (st == 206 || st == 200 || st == 416)
-            {
-                m_probeCaptured = true; // 探测响应头已捕获
-                // 只想要响应头，拿到就断开，避免服务器忽略 Range 时把整个文件读下来
-                m_probeReply->abort(); // 立刻中止探测请求
-            }
+        if (m_state != Probing || m_probeCaptured || !m_probeReply)
+        {
+            return; // 状态不对、已捕获过或请求已被替换，直接返回
+        }
+        int st = m_probeReply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (st <= 0)
+        {
+            return; // 状态码还没到，等下一次 metaDataChanged
+        }
+        m_probeStatus = st;                                                                // 捕获状态码
+        m_probeContentRange = QString::fromLatin1(m_probeReply->rawHeader("Content-Range"));      // 捕获 Content-Range
+        m_probeContentLength = QString::fromLatin1(m_probeReply->rawHeader("Content-Length"));    // 捕获 Content-Length
+        m_probeAcceptRanges = QString::fromLatin1(m_probeReply->rawHeader("Accept-Ranges"));      // 捕获 Accept-Ranges
+        m_probeContentDisp = QString::fromLatin1(m_probeReply->rawHeader("Content-Disposition")); // 捕获 Content-Disposition
+        m_probeFinalUrl = m_probeReply->url();                                             // 捕获最终 URL（可能被重定向）
+        if (st == 206 || st == 200 || st == 416)
+        {
+            m_probeCaptured = true; // 探测响应头已捕获
+            // 只想要响应头，拿到就断开，避免服务器忽略 Range 时把整个文件读下来
+            m_probeReply->abort(); // 立刻中止探测请求
         }
     });
     connect(m_probeReply, &QNetworkReply::finished, this, &DownloadTask::onProbeFinished); // 探测请求结束
@@ -190,20 +186,16 @@ void DownloadTask::onProbeFinished()
     }
     if (!m_probeCaptured)
     {
-        int st = m_probeReply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        int st = r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (st > 0)
         {
-            m_probeStatus = st; // 捕获状态码
-            m_probeContentRange = QString::fromLatin1(m_probeReply->rawHeader("Content-Range"));
-            // 捕获 Content-Range
-            m_probeContentLength = QString::fromLatin1(m_probeReply->rawHeader("Content-Length"));
-            // 捕获 Content-Length
-            m_probeAcceptRanges = QString::fromLatin1(m_probeReply->rawHeader("Accept-Ranges"));
-            // 捕获 Accept-Ranges
-            m_probeContentDisp = QString::fromLatin1(m_probeReply->rawHeader("Content-Disposition"));
-            // 捕获 Content-Disposition
-            m_probeFinalUrl = m_probeReply->url(); // 捕获最终 URL（可能被重定向）
-            m_probeCaptured = true;                // 探测响应头已捕获
+            m_probeStatus = st;                                                       // 捕获状态码
+            m_probeContentRange = QString::fromLatin1(r->rawHeader("Content-Range"));      // 捕获 Content-Range
+            m_probeContentLength = QString::fromLatin1(r->rawHeader("Content-Length"));    // 捕获 Content-Length
+            m_probeAcceptRanges = QString::fromLatin1(r->rawHeader("Accept-Ranges"));      // 捕获 Accept-Ranges
+            m_probeContentDisp = QString::fromLatin1(r->rawHeader("Content-Disposition")); // 捕获 Content-Disposition
+            m_probeFinalUrl = r->url();                                               // 捕获最终 URL（可能被重定向）
+            m_probeCaptured = true;                                                   // 探测响应头已捕获
         }
     }
     QNetworkReply::NetworkError err = r->error(); // 探测请求错误码
@@ -445,7 +437,7 @@ void DownloadTask::onWorkerFinished(int index)
     {
         return; // 非下载状态，直接返回
     }
-    if (err != QNetworkReply::NewOnly)
+    if (err != QNetworkReply::NoError)
     { // 网络错误
         fail(QString("连接出错：%1").arg(errStr));
         return;
