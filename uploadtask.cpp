@@ -14,8 +14,8 @@
 #include <algorithm>
 
 static QString enc(const QString &s) { return QString::fromLatin1(QUrl::toPercentEncoding(s)); } // URL 编码
-static const quint64 kFnvOffset = 1469598103934665603ULL;                                        // 与 server client/upload_client.cpp 完全一致
-static const quint64 kFnvPrime = 1099511628211ULL;                                               // 与 server client/upload_client.cpp 完全一致
+static const quint64 kFnvOffset = 1469598103934665603ULL;                                         // FNV-1a 64 初始值
+static const quint64 kFnvPrime = 1099511628211ULL;                                               // FNV-1a 64 素数
 // 构造函数：
 //   - m_tick 每 200ms 触发一次 onTick() 计算并上报进度/速度；
 //   - m_retryTimer 单次定时器：分片失败退避到点后，如果仍处于 Uploading 且没有在途请求，
