@@ -130,15 +130,18 @@ private:
     QTimer m_tick;
     // 单次重试定时器（退避后重发当前分片）
     QTimer m_retryTimer;
-    // 速度统计器（时间+字节差 → MB/s，与下载任务共用
+    // 速度统计器（时间+字节差 → MB/s，与下载任务共用）
     SpeedMeter m_speed;
     // 当前状态
     State m_state = Idle;
     // 当前在途请求类型
     RequestKind m_reqKind = NoRequest;
+    
     // 本地源文件（只读）
     QFile m_file;
     // 本地源文件绝对路径
+    QString m_localPath;
+    // 文件名（参与 hash，也是服务端保存名）
     QString m_fileName;
     // 文件标识（16 位十六进制）
     QString m_hash;
@@ -152,18 +155,18 @@ private:
     int m_retries = 3;
     // 当前片已重试次数
     int m_attempt = 0;
-
     // 当前在途的进度/分片请求
     QNetworkReply *m_reply = nullptr;
-    // 当前分片数据（POST 期间保持存活
-    QByteArray m_chunkStart = 0;
+    // 当前分片数据（POST 期间保持存活）
+    QByteArray m_chunkData;
+    // 当前分片起始偏移
+    qint64 m_chunkStart = 0;
     // 当前分片长度
     qint64 m_chunkLen = 0;
     // 当前在途分片已发出的字节（uploadProgress）
     qint64 m_inflightSent = 0;
     // 已确认上传的总字节（服务端已落盘 + 本次已完成片）
     qint64 m_done = 0;
-
     // 当前任务还缺的区间列表（升序）
     QVector<Range> m_missing;
     // 正在上传第几个缺失区间

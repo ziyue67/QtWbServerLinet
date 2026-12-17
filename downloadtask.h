@@ -51,7 +51,7 @@ public:
     qint64 doneBytes() const { return m_done; }
     // 最终保存路径（绝对路径）
     QString savePath() const { return m_savePath; }
-signals:  //外部槽 
+signals:  //外部槽
     // 探测完成：总大小、是否支持分段、重定向后的真实地址、服务器建议文件名
     void metaReady(qint64 total, bool rangeSupported, const QString &resolvedUrl, const QString &suggestedName);
     // 进度/速度：已下载 done / total 字节；mbPerSec 为 MB/s（×8 即 Mbps）
@@ -59,14 +59,16 @@ signals:  //外部槽
     // 状态文字（界面显示在“状态：”标签）
     void statusChanged(const QString &text);
     // 需要追加到日志区的明细
-    void logMessage(const QString &path);
+    void logMessage(const QString &text);
+    // 下载成功（.part 已改名为最终文件），参数为最终路径
+    void finished(const QString &path);
     // 下载失败，参数为中文原因
     void failed(const QString &error);
     // 已暂停
     void paused();
     // 已取消
     void canceled();
-private slots: //内部槽
+private slots: // 内部槽
     // 探测请求结束：解析响应头并决定分段/单流
     void onProbeFinished();
     // 速度定时器：每 200ms 统计一次并 emit progress
