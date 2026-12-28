@@ -13,7 +13,7 @@ set(CMAKE_AUTORCC ON)
 find_package(Qt6 6.5.3 REQUIRED COMPONENTS Widgets Network)
 
 add_executable(QtWbServerLinet WIN32
-    main.cpp
+    main_gui.cpp
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
@@ -27,6 +27,17 @@ add_executable(QtWbServerLinet WIN32
 
 target_link_libraries(QtWbServerLinet PRIVATE Qt6::Widgets Qt6::Network)
 
+# 命令行测试版（与 GUI 共用 DownloadTask / UploadTask）：下载 / --upload 上传
+add_executable(QtWbServerLinetCLI
+    main_cli.cpp
+    downloadtask.cpp
+    downloadtask.h
+    uploadtask.cpp
+    uploadtask.h
+    httputil.h
+)
+target_link_libraries(QtWbServerLinetCLI PRIVATE Qt6::Network)
+
 # Visual Studio 2026（MSVC）预设：让 F5 调试时也能找到 Qt 6.5.3 MSVC 运行库 DLL
 if(MSVC)
     set_target_properties(QtWbServerLinet PROPERTIES
@@ -36,7 +47,7 @@ if(MSVC)
 endif()
 
 # 默认只在 Release 下关闭控制台（WIN32 已处理），Debug/Release 均可直接构建
-install(TARGETS QtWbServerLinet
+install(TARGETS QtWbServerLinet QtWbServerLinetCLI
     RUNTIME DESTINATION .
 )
 

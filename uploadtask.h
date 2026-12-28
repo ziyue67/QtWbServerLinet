@@ -1,3 +1,4 @@
+// ============================================================================
 // 文件：uploadtask.h
 // 作用：断点续传上传任务（上传页签的后端核心），协议/标识完全对齐服务端：
 //   - 标识 hash：FNV-1a 64（文件名 UTF-8 + "-大小-" + 首/中/尾各最多 1MB 内容抽样）
@@ -8,7 +9,7 @@
 // 服务端落地：暂存于 <服务端工作目录>/filedir/.upload/<hash>.part/.meta/.ranges，
 // 所有区间收齐且 .part 大小等于 total 后服务端自动合并到 filedir/<原文件名>。
 // 客户端本地的原文件只读不改；暂停/关闭程序后服务端断点保留，选同一文件可续传。
-
+// ============================================================================
 #ifndef UPLOADTASK_H
 #define UPLOADTASK_H
 
@@ -22,12 +23,15 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QVector>
+
 // 断点续传上传任务：完全对齐服务端 UploadManager 协议
 //   标识：FNV-1a 64（文件名 + "-大小-" + 首/中/尾各最多 1MB 抽样）
 //   GET  /upload/status?hash=xxx                      查已收区间
 //   POST /upload?hash=&name=&total=&start=            Content-Type: application/octet-stream 发一片原始字节
 //   GET  /upload/abort?hash=xxx                       取消时清理服务端断点
+// ----------------------------------------------------------------------------
 // UploadTask：管理一次上传任务（计算 hash → 查断点 → 逐片 POST → 重试/暂停/继续/取消）
+// ----------------------------------------------------------------------------
 class UploadTask : public QObject
 {
     Q_OBJECT
@@ -46,6 +50,7 @@ public:
     void resume();
     // 取消：停任务并调用 /upload/abort 清掉服务端该 hash 的断点三件套
     void cancel();
+
     // 是否在探测（查进度/hash）或上传中
     bool isBusy() const { return m_state == Probing || m_state == Uploading; }
     // 是否已暂停（可调用 resume）
@@ -56,6 +61,10 @@ public:
     QString fileName() const { return m_fileName; }
     // 本地文件字节数
     qint64 fileSize() const { return m_total; }
+    // 设置登录后拿到的会话 Cookie（形如 "sessionid=xxxx"），进度查询/分片/取消请求自动携带
+    void setAuthCookie(const QByteArray &cookie) { m_cookie = cookie; }
+
+// ------------------------------ 对外信号 ------------------------------
 signals:
     // 拿到服务端进度后发出：hash、文件名、总大小、服务端已收字节数
     void metaReady(const QString &hash, const QString &fileName, qint64 total, qint64 existingBytes);
@@ -73,33 +82,25 @@ signals:
     void paused();
     // 已取消
     void canceled();
-private slots: 
+
+// ------------------------------ 内部槽 ------------------------------
+private slots:
     // 200ms 速度/进度统计定时器
     void onTick();
 
+// ------------------------------ 内部实现 ------------------------------
 private:
     // 已收到/缺失的闭区间 [start, end]
     struct Range
     {
-        qint64 start = 0; // 区间起始
-        qint64 end = 0;   // 区间结束
+        qint64 start = 0;
+        qint64 end = 0;
     };
     // 状态机：空闲 / 查询进度中 / 上传中 / 已暂停 / 正在取消
-    enum State
-    {
-        Idle, // 空闲
-        Probing, // 查询进度中
-         Uploading, //上传中
-        Paused, // 已暂停
-        Canceling // 正在取消
-    };
+    enum State { Idle, Probing, Uploading, Paused, Canceling };
     // 在途请求类型：无 / 查进度(GET) / 发分片(POST)
-    enum RequestKind
-    {
-        NoRequest, // 无
-        StatusRequest, //查进度(GET)
-        ChunkRequest   // 发分片(POST)
-    };
+    enum RequestKind { NoRequest, StatusRequest, ChunkRequest };
+
     // 中止并释放当前在途请求（断开信号防回调重入）
     void abortReply();
     // 停止定时器/中止请求/关文件/清运行缓存并回 Idle（取消/失败共用）
@@ -125,18 +126,22 @@ private:
     // 失败统一出口：清理本地请求与文件，保留服务端断点
     void fail(const QString &why);
     // 网络错误/HTTP 状态/服务端文本 → 中文可读原因与排查建议
-    static QString friendlyError(int status, QNetworkReply::NetworkError err, const QString &errStr, const QString &text);
+    static QString friendlyError(int status, QNetworkReply::NetworkError err, const QString &errStr, const QString &body);
     // 解析 "0-99,200-299" 区间串并合并排序
-    static QVector<Range> parseRanges(const QString &ranges);
+    static QVector<Range> parseRanges(const QString &text);
     // 区间表总字节数
     static qint64 coveredBytes(const QVector<Range> &ranges);
     // 求 [0,total-1] 内的缺失区间列表
     static QVector<Range> missingGaps(const QVector<Range> &ranges, qint64 total);
     // 把 one 并入有序不重叠区间表（重叠/相邻合并）
     static void mergeInto(QVector<Range> &ranges, Range one);
+    // 计算全文件 MD5（32 位小写十六进制），读取失败返回空串
+    QString computeFullMd5(QFile &file, bool &ok) const;
 
     // 网络管理器
     QNetworkAccessManager m_manager;
+    // 登录会话 Cookie（空表示未登录，服务端会拒绝分片上传）
+    QByteArray m_cookie;
     // 200ms 进度/速度定时器
     QTimer m_tick;
     // 单次重试定时器（退避后重发当前分片）
@@ -147,7 +152,7 @@ private:
     State m_state = Idle;
     // 当前在途请求类型
     RequestKind m_reqKind = NoRequest;
-    
+
     // 本地源文件（只读）
     QFile m_file;
     // 本地源文件绝对路径
@@ -156,6 +161,8 @@ private:
     QString m_fileName;
     // 文件标识（16 位十六进制）
     QString m_hash;
+    // 全文件 MD5（32 位小写十六进制，可选交给服务端在合并前校验）
+    QString m_md5;
     // 服务器根地址 scheme://host[:port]
     QString m_baseUrl;
     // 本地文件大小
@@ -166,6 +173,7 @@ private:
     int m_retries = 3;
     // 当前片已重试次数
     int m_attempt = 0;
+
     // 当前在途的进度/分片请求
     QNetworkReply *m_reply = nullptr;
     // 当前分片数据（POST 期间保持存活）
@@ -178,6 +186,7 @@ private:
     qint64 m_inflightSent = 0;
     // 已确认上传的总字节（服务端已落盘 + 本次已完成片）
     qint64 m_done = 0;
+
     // 当前任务还缺的区间列表（升序）
     QVector<Range> m_missing;
     // 正在上传第几个缺失区间

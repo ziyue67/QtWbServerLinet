@@ -45,19 +45,17 @@ QTabBar::tab:selected {
     border-bottom-color: #ffffff;
 }
 
-QTabBar::tab:hover: !selected {
+QTabBar::tab:hover:!selected {
     background: #f1f5f9;
     color: #1e293b;
 }
 
-#downloadTab,
-#uploadTab {
+#downloadTab, #uploadTab {
     background: #ffffff;
 }
 
 /* ---------------- 设置分组 ---------------- */
-QGroupBox#settingsBox,
-QGroupBox#uploadSettingsBox {
+QGroupBox#settingsBox, QGroupBox#uploadSettingsBox {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
@@ -67,8 +65,7 @@ QGroupBox#uploadSettingsBox {
     color: #0f172a;
 }
 
-QGroupBox#settingsBox::title,
-QGroupBox#uploadSettingsBox::title {
+QGroupBox#settingsBox::title, QGroupBox#uploadSettingsBox::title {
     subcontrol-origin: margin;
     left: 14px;
     top: 2px;
@@ -76,8 +73,7 @@ QGroupBox#uploadSettingsBox::title {
     color: #334155;
 }
 
-QGroupBox#settingsBox QLabel,
-QGroupBox#uploadSettingsBox QLabel {
+QGroupBox#settingsBox QLabel, QGroupBox#uploadSettingsBox QLabel {
     color: #334155;
     font-weight: 400;
 }
@@ -87,8 +83,7 @@ QGroupBox#uploadSettingsBox QLabel {
     font-size: 12px;
 }
 
-QLineEdit,
-QSpinBox {
+QLineEdit, QSpinBox {
     background: #f8fafc;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
@@ -97,26 +92,22 @@ QSpinBox {
     selection-color: #ffffff;
 }
 
-QLineEdit:hover,
-QSpinBox:hover {
+QLineEdit:hover, QSpinBox:hover {
     border-color: #94a3b8;
 }
 
-QLineEdit:focus,
-QSpinBox:focus {
+QLineEdit:focus, QSpinBox:focus {
     border: 1px solid #2563eb;
     background: #ffffff;
 }
 
-QLineEdit:disabled,
-QSpinBox:disabled {
+QLineEdit:disabled, QSpinBox:disabled {
     background: #f1f5f9;
     color: #94a3b8;
     border-color: #e2e8f0;
 }
 
-QSpinBox::up-button,
-QSpinBox::down-button {
+QSpinBox::up-button, QSpinBox::down-button {
     width: 18px;
     border: none;
     background: transparent;
@@ -147,8 +138,7 @@ QPushButton:disabled {
     border-color: #e2e8f0;
 }
 
-QPushButton#startBtn,
-QPushButton#uploadStartBtn {
+QPushButton#startBtn, QPushButton#uploadStartBtn {
     background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #3b82f6, stop:1 #2563eb);
     color: #ffffff;
     border: none;
@@ -156,40 +146,31 @@ QPushButton#uploadStartBtn {
     padding: 9px 26px;
 }
 
-QPushButton#startBtn:hover,
-QPushButton#uploadStartBtn:hover {
+QPushButton#startBtn:hover, QPushButton#uploadStartBtn:hover {
     background: #1d4ed8;
 }
 
-QPushButton#startBtn:pressed,
-QPushButton#uploadStartBtn:pressed {
+QPushButton#startBtn:pressed, QPushButton#uploadStartBtn:pressed {
     background: #1e40af;
 }
 
-QPushButton#startBtn:disabled,
-QPushButton#uploadStartBtn:disabled {
+QPushButton#startBtn:disabled, QPushButton#uploadStartBtn:disabled {
     background: #93c5fd;
     color: #eff6ff;
 }
 
-QPushButton#pauseBtn,
-QPushButton#resumeBtn,
-QPushButton#cancelBtn,
-QPushButton#uploadPauseBtn,
-QPushButton#uploadResumeBtn,
-QPushButton#uploadCancelBtn {
+QPushButton#pauseBtn, QPushButton#resumeBtn, QPushButton#cancelBtn,
+QPushButton#uploadPauseBtn, QPushButton#uploadResumeBtn, QPushButton#uploadCancelBtn {
     min-width: 62px;
 }
 
-QPushButton#resumeBtn:hover,
-QPushButton#uploadResumeBtn:hover {
+QPushButton#resumeBtn:hover, QPushButton#uploadResumeBtn:hover {
     background: #eff6ff;
     border-color: #93c5fd;
     color: #1d4ed8;
 }
 
-QPushButton#cancelBtn:hover,
-QPushButton#uploadCancelBtn:hover {
+QPushButton#cancelBtn:hover, QPushButton#uploadCancelBtn:hover {
     background: #fef2f2;
     border-color: #fca5a5;
     color: #b91c1c;
@@ -212,23 +193,18 @@ QProgressBar::chunk {
     background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #60a5fa, stop:1 #2563eb);
 }
 
-#statusLabel,
-#uploadStatusLabel {
+#statusLabel, #uploadStatusLabel {
     font-size: 13px;
     font-weight: 600;
     color: #0f172a;
 }
 
-#sizeLabel,
-#speedLabel,
-#uploadSizeLabel,
-#uploadSpeedLabel {
+#sizeLabel, #speedLabel, #uploadSizeLabel, #uploadSpeedLabel {
     font-size: 13px;
     color: #334155;
 }
 
-QPlainTextEdit#logView,
-QPlainTextEdit#uploadLogView {
+QPlainTextEdit#logView, QPlainTextEdit#uploadLogView {
     background: #0f172a;
     color: #e2e8f0;
     border: 1px solid #1e293b;

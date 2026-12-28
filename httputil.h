@@ -28,6 +28,15 @@ inline QNetworkRequest makeHttpRequest(const QUrl &url)
     return req; // 返回配置完成的请求对象
 }
 
+// 带会话 Cookie 的重载：服务端要求登录后才能下载/上传，Cookie 形如 "sessionid=xxxx"
+inline QNetworkRequest makeHttpRequest(const QUrl &url, const QByteArray &cookie)
+{
+    QNetworkRequest req = makeHttpRequest(url);
+    if (!cookie.isEmpty())
+        req.setRawHeader("Cookie", cookie);
+    return req;
+}
+
 // 速度统计器：记录上次字节数与时间；每次 update(累计字节) 返回该区间速度（MB/s，1MB=1024*1024）。
 // 下载 onTick 用 m_done，上传 onTick 用 min(total, m_done + 在途已发字节)。
 class SpeedMeter

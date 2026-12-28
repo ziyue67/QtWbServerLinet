@@ -48,6 +48,51 @@
      </widget>
     </item>
     <item>
+     <layout class="QHBoxLayout" name="authRow">
+      <property name="spacing">
+       <number>8</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="authLabel">
+        <property name="text">
+         <string>登录账号：</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="userEdit">
+        <property name="placeholderText">
+         <string>服务端用户名（需先在网页注册）</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="authPassLabel">
+        <property name="text">
+         <string>密码：</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="passEdit">
+        <property name="echoMode">
+         <enum>QLineEdit::Password</enum>
+        </property>
+        <property name="placeholderText">
+         <string>登录密码（点击开始/上传时提交 /login）</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="authHintLabel">
+        <property name="text">
+         <string>登录后会话 Cookie 自动随下载/上传请求发送</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
      <widget class="QTabWidget" name="mainTab">
       <property name="currentIndex">
        <number>0</number>
