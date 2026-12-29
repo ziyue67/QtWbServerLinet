@@ -9,10 +9,16 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-# Qt 6.5.3（MinGW 64-bit）
-find_package(Qt6 6.5.3 REQUIRED COMPONENTS Widgets Network)
+# Qt 6.5 及以上：Windows 用 6.5.3，Linux 用系统 Qt 6（如 Ubuntu 的 6.10.2）
+find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets Network)
 
-add_executable(QtWbServerLinet WIN32
+if(WIN32)
+    set(_QTWB_GUI_TYPE WIN32)
+else()
+    set(_QTWB_GUI_TYPE)
+endif()
+
+add_executable(QtWbServerLinet ${_QTWB_GUI_TYPE}
     main_gui.cpp
     mainwindow.cpp
     mainwindow.h
@@ -50,6 +56,16 @@ endif()
 install(TARGETS QtWbServerLinet QtWbServerLinetCLI
     RUNTIME DESTINATION .
 )
+
+# Linux：安装图形界面启动器、样式表与 .desktop 桌面入口
+if(UNIX AND NOT APPLE)
+    get_filename_component(_QTWB_LINUX_PREFIX "${CMAKE_INSTALL_PREFIX}" ABSOLUTE)
+    configure_file(QtWbServerLinet.desktop.in
+        "${CMAKE_CURRENT_BINARY_DIR}/QtWbServerLinet.desktop" @ONLY)
+    install(PROGRAMS start-linux.sh DESTINATION .)
+    install(FILES style.qss DESTINATION .)
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/QtWbServerLinet.desktop" DESTINATION .)
+endif()
 
 # Release 打包：cmake --build ... && cmake --install build --config Release --prefix dist/QtWbServerLinet-win64
 # 说明：qt_generate_deploy_app_script 在含空格的路径（C++VS pro）下会生成未加引号的脚本报错，

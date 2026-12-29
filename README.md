@@ -238,9 +238,8 @@ flowchart TD
 
 ### 7.1 环境要求
 
-- Windows 10/11 x64
-- Qt 6.5.3（Widgets、Network 模块），MinGW 11.2 64 位工具链
-- `windeployqt`（随 Qt 安装，用于打包）
+- Windows 10/11 x64：Qt 6.5.3（Widgets、Network 模块），MinGW 11.2 64 位工具链，`windeployqt`（随 Qt 安装，用于打包）
+- Linux x64：Qt 6.5 及以上（Widgets、Network 模块；GNOME Wayland 需 `qt6-wayland`，X11 需 `libqxcb`），CMake 3.16+ 与 g++；Ubuntu 可用 `sudo apt install qt6-base-dev qt6-wayland cmake g++`
 
 ### 7.2 CMake（推荐）
 
@@ -295,6 +294,29 @@ QtWbServerLinetCLI.exe http://192.168.137.227:10086/download/big.bin out.bin 4 m
 ```
 
 - 仓库内附界面截图：`screenshot_download.png`（下载页与登录栏）、`screenshot_upload.png`（上传页与登录栏）、`screenshot_qss.png`（QSS 主题效果）。
+
+### 7.6 Linux 图形界面版
+
+Windows 的 `.exe` / 单文件封装程序是 PE 格式，Linux 内核不能直接执行；Linux 上需使用同一份源码编译出的原生 ELF 程序 `QtWbServerLinet`（不依赖 Wine）。仓库中的 `CMakeLists.txt` 已同时兼容 Windows Qt 6.5.3 与 Linux Qt 6（6.5 及以上）。
+
+```bash
+# 构建（CMake 自动选择 Qt6，不给 GUI 目标加 WIN32 子系统）
+cmake -S . -B build-linux -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/.local/opt/QtWbServerLinet"
+cmake --build build-linux -j4
+cmake --install build-linux
+```
+
+安装目录包含 `QtWbServerLinet`（GUI）、`QtWbServerLinetCLI`、`start-linux.sh`、`style.qss` 与 `QtWbServerLinet.desktop`。启动方式：
+
+```bash
+# 图形界面：自动探测 Wayland / X11，无桌面时回退 Xvfb
+"$HOME/.local/opt/QtWbServerLinet/start-linux.sh"
+
+# 命令行版
+"$HOME/.local/opt/QtWbServerLinet/start-linux.sh" --cli http://192.168.137.227:10086/download/big.bin out.bin 4 myuser mypass
+```
+
+也可把安装目录里的 `QtWbServerLinet.desktop` 复制到 `~/.local/share/applications/`，在 GNOME 应用菜单中搜索 “QtWbServerLinet” 直接打开；复制到桌面并赋予可执行权限后可双击启动。已提供打包好的 `dist/QtWbServerLinet-linux-x64.tar.gz`，解压后运行目录内的 `start-linux.sh` 即可，无需重新编译。
 
 ## 8. 已知边界
 

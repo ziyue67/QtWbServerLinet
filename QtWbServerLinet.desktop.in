@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=QtWbServerLinet
+Name[zh_CN]=QtWbServerLinet 文件共享客户端
+Comment=基于 Qt 的断点续传文件共享客户端
+Comment[zh_CN]=基于 Qt 的断点续传文件共享客户端
+Exec=@_QTWB_LINUX_PREFIX@/start-linux.sh
+Icon=applications-internet
+Terminal=false
+Categories=Network;FileTransfer;
+StartupNotify=true
